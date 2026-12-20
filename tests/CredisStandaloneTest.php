@@ -6,6 +6,27 @@ class CredisStandaloneTest extends CredisTest
 {
     protected $useStandalone = true;
 
+    public function testHashFieldTypes()
+    {
+        $fields = array('' => 'blank', '00' => 'zero', 0 => '', -2 => 'two', "a\0b" => "x\0y");
+        $this->credis->hMSet('mixed', $fields);
+        $actual = $this->credis->hGetAll('mixed');
+        ksort($fields, SORT_STRING);
+        ksort($actual, SORT_STRING);
+        $this->assertSame($fields, $actual);
+        $this->assertSame(array(), $this->credis->hGetAll('missing'));
+    }
+
+    public function testHashPipelineAfterWrongType()
+    {
+        $this->credis->set('string', 'value');
+        $this->credis->hSet('hash', 'field', 'value');
+
+        $results = $this->credis->pipeline()->hGetAll('string')->hGetAll('hash')->exec();
+
+        $this->assertSame(array(array(), array('field' => 'value')), $results);
+    }
+
     public function testPersistentConnectionsOnStandAloneTcpConnection()
     {
         $this->credis->close();
