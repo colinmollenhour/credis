@@ -1561,12 +1561,12 @@ class Credis_Client
                 break;
             case 'config':
             case 'hgetall':
-                $keys = $values = array();
-                while ($response) {
-                    $keys[] = array_shift($response);
-                    $values[] = array_shift($response);
+                $result = array();
+                $count = $response ? count($response) : 0;
+                for ($i = 0; $i < $count; $i += 2) {
+                    $result[$response[$i]] = $response[$i + 1] ?? null;
                 }
-                $response = count($keys) ? array_combine($keys, $values) : array();
+                $response = $result;
                 break;
             case 'info':
                 $lines = explode("\r\n", trim($response, "\r\n"));
